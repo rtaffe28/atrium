@@ -67,7 +67,15 @@ function createWindow() {
     },
   });
 
-  window.once('ready-to-show', () => window.show());
+  const reveal = () => {
+    if (!window.isDestroyed() && !window.isVisible()) window.show();
+  };
+  window.once('ready-to-show', reveal);
+  // On Windows a hidden window with a titleBarOverlay never emits
+  // `ready-to-show` — it fires only after something else shows the window —
+  // so the app ran with no window at all. The page having loaded is the
+  // next-best moment, and the background colour covers the gap.
+  if (process.platform === 'win32') window.webContents.once('did-finish-load', reveal);
 
   // The close button quits, after the same confirmation as Cmd-Q.
   window.on('close', (event) => {
