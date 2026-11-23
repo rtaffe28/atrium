@@ -1,7 +1,45 @@
 import { describe, expect, it } from 'vitest';
-import { encodeDrop, encodeKey, encodePaste } from './terminal';
+import { clipboardKey, encodeDrop, encodeKey, encodePaste } from './terminal';
 
 const key = (init: KeyboardEventInit) => new KeyboardEvent('keydown', init);
+
+describe('clipboardKey', () => {
+  const selected = () => true;
+  const nothing = () => false;
+
+  it('pastes on Ctrl+V on Windows, where xterm would send 0x16', () => {
+    expect(clipboardKey(key({ key: 'v', ctrlKey: true }), 'win', nothing)).toBe('paste');
+  });
+
+  it('copies on Ctrl+C on Windows only with a selection, so it still interrupts', () => {
+    expect(clipboardKey(key({ key: 'c', ctrlKey: true }), 'win', selected)).toBe('copy');
+    expect(clipboardKey(key({ key: 'c', ctrlKey: true }), 'win', nothing)).toBeNull();
+  });
+
+  it('takes Ctrl+Shift+C and Ctrl+Shift+V on Windows and Linux', () => {
+    for (const platform of ['win', 'linux'] as const) {
+      expect(clipboardKey(key({ key: 'C', ctrlKey: true, shiftKey: true }), platform, nothing)).toBe('copy');
+      expect(clipboardKey(key({ key: 'V', ctrlKey: true, shiftKey: true }), platform, nothing)).toBe('paste');
+    }
+  });
+
+  it('leaves the plain keys to the program on Linux', () => {
+    expect(clipboardKey(key({ key: 'v', ctrlKey: true }), 'linux', selected)).toBeNull();
+    expect(clipboardKey(key({ key: 'c', ctrlKey: true }), 'linux', selected)).toBeNull();
+  });
+
+  it('leaves everything to xterm and the menu on macOS', () => {
+    expect(clipboardKey(key({ key: 'v', ctrlKey: true }), 'mac', selected)).toBeNull();
+    expect(clipboardKey(key({ key: 'c', ctrlKey: true }), 'mac', selected)).toBeNull();
+    expect(clipboardKey(key({ key: 'V', ctrlKey: true, shiftKey: true }), 'mac', selected)).toBeNull();
+  });
+
+  it('leaves other chords alone', () => {
+    expect(clipboardKey(key({ key: 'v' }), 'win', selected)).toBeNull();
+    expect(clipboardKey(key({ key: 'v', ctrlKey: true, altKey: true }), 'win', selected)).toBeNull();
+    expect(clipboardKey(key({ key: 'x', ctrlKey: true }), 'win', selected)).toBeNull();
+  });
+});
 
 describe('encodeKey', () => {
   it('sends ESC CR for Shift+Enter, which agents read as a newline', () => {

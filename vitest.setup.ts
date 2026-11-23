@@ -24,6 +24,13 @@ vi.mock('@xterm/xterm', () => ({
     onData() {
       return { dispose() {} };
     }
+    hasSelection() {
+      return false;
+    }
+    getSelection() {
+      return '';
+    }
+    clearSelection() {}
     input(data: string) {
       (globalThis as Record<string, unknown>).__xtermInput ??= [];
       ((globalThis as Record<string, unknown>).__xtermInput as string[]).push(data);

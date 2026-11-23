@@ -5,7 +5,7 @@ import { WebglAddon } from '@xterm/addon-webgl';
 import '@xterm/xterm/css/xterm.css';
 import { claimFocus, type FocusRequest } from '../focusRequest';
 import { useHost } from '../host/context';
-import { encodeDrop, encodeKey, encodePaste } from '../keyboard/terminal';
+import { clipboardKey, encodeDrop, encodeKey, encodePaste } from '../keyboard/terminal';
 import { isResizing, onSettled } from '../layout/settle';
 import { isOpenLinkClick } from '../links';
 import { useSettings } from '../settings/context';
@@ -163,6 +163,21 @@ export function TerminalView({ tabId, driver, focusRequest, onOpenLink, onOpenFi
     // keyboard/terminal.ts. They still reach the pty, as bytes the program
     // can act on.
     term.attachCustomKeyEventHandler((event) => {
+      // Copy and paste, where the platform's keys for them are ones xterm
+      // would send to the pty; see keyboard/terminal.ts. A paste is left to
+      // the browser: uncancelled, the key becomes a paste event, which xterm
+      // and the handler below already deal with.
+      const clipboard = clipboardKey(event, platform, () => term.hasSelection());
+      if (clipboard === 'paste') return false;
+      if (clipboard === 'copy') {
+        if (event.type === 'keydown') {
+          event.preventDefault();
+          void navigator.clipboard?.writeText(term.getSelection());
+          // As Windows Terminal does, so the next Ctrl+C interrupts again.
+          term.clearSelection();
+        }
+        return false;
+      }
       const sequence = encodeKey(event, platform);
       if (sequence === null) return true;
       if (event.type === 'keydown') {

@@ -65,6 +65,37 @@ function modifiers(event: KeyboardEvent): string {
     .join('+');
 }
 
+/**
+ * Whether a key is the platform's copy or paste, which xterm would send to
+ * the pty instead.
+ *
+ * On macOS these are Cmd+C and Cmd+V, which xterm does not encode, so the
+ * Edit menu takes them and nothing is needed here. Everywhere else the
+ * modifier is Ctrl, and xterm turns Ctrl+C and Ctrl+V into 0x03 and 0x16 and
+ * cancels the key — so the menu's accelerator never runs, and nothing could
+ * be copied out of a terminal or pasted into one.
+ *
+ * Ctrl+Shift+C and Ctrl+Shift+V are what Linux terminals and Windows
+ * Terminal both use. Windows Terminal also takes the plain keys: Ctrl+V
+ * pastes, and Ctrl+C copies when there is a selection and interrupts when
+ * there is not. Linux keeps the plain keys for the program, as its terminals
+ * do.
+ *
+ * Returns the action, or null to leave the key to xterm.
+ */
+export function clipboardKey(
+  event: KeyboardEvent,
+  platform: Platform,
+  hasSelection: () => boolean,
+): 'copy' | 'paste' | null {
+  if (platform === 'mac' || !event.ctrlKey || event.altKey || event.metaKey) return null;
+  const key = event.key.toLowerCase();
+  if (event.shiftKey) return key === 'c' ? 'copy' : key === 'v' ? 'paste' : null;
+  if (platform !== 'win') return null;
+  if (key === 'v') return 'paste';
+  if (key === 'c' && hasSelection()) return 'copy';
+  return null;
+}
 
 /**
  * What to send for a paste xterm would drop.
