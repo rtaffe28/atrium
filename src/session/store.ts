@@ -493,7 +493,6 @@ export abstract class SessionStore implements SessionDriver {
       cwd,
       branch,
       createdAt: Date.now() - ageMinutes * 60_000,
-      diff: { files: 0, added: 0, removed: 0 },
       layout: { type: 'leaf', groupId },
       groups: {
         [groupId]: {

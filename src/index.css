@@ -292,15 +292,6 @@ kbd {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.session-diff {
-  display: flex;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-}
-.added { color: var(--green); }
-.removed { color: var(--red); }
-.files { color: var(--text-faint); }
 
 
 .session-kill {

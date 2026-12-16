@@ -23,7 +23,6 @@ function base(overrides: Partial<Session>): Session {
     cwd: '~',
     branch: 'main',
     createdAt: 1,
-    diff: { files: 0, added: 0, removed: 0 },
     layout: { type: 'leaf', groupId: 'gA' },
     groups: { gA: { id: 'gA', tabIds: ['tA'], activeTabId: 'tA' } },
     tabs: { tA: tab('tA') },

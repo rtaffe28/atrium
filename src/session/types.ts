@@ -118,12 +118,6 @@ export type LayoutNode =
       sizes: [number, number];
     };
 
-export interface DiffStat {
-  files: number;
-  added: number;
-  removed: number;
-}
-
 export interface Session {
   id: string;
   /**
@@ -149,7 +143,6 @@ export interface Session {
   cwd: string;
   branch: string;
   createdAt: number;
-  diff: DiffStat;
   layout: LayoutNode;
   groups: Record<string, TabGroup>;
   tabs: Record<string, Tab>;
