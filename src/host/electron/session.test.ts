@@ -233,7 +233,6 @@ describe('restoring a captured command', () => {
           cwd: '~/work',
           branch: 'main',
           createdAt: 1,
-          diff: { files: 0, added: 0, removed: 0 },
           layout: { type: 'leaf', groupId: 'g1' },
           groups: { g1: { id: 'g1', tabIds: ['t1'], activeTabId: 't1' } },
           tabs: {
@@ -271,7 +270,6 @@ describe('restoring a captured command', () => {
       sessions: [
         {
           id: 's1', title: 'claude', cwd: '~', branch: 'main', createdAt: 1,
-          diff: { files: 0, added: 0, removed: 0 },
           layout: { type: 'leaf', groupId: 'g1' },
           groups: { g1: { id: 'g1', tabIds: ['t1'], activeTabId: 't1' } },
           tabs: { t1: { id: 't1', kind: 'terminal', title: 'claude', command: 'claude' } },
@@ -460,7 +458,6 @@ describe('what a program asks the terminal to show', () => {
           cwd: '~',
           branch: 'main',
           createdAt: 0,
-          diff: { files: 0, added: 0, removed: 0 },
           layout: { type: 'leaf', groupId: 'g1' },
           groups: { g1: { id: 'g1', tabIds: ['t1'], activeTabId: 't1' } },
           tabs: {

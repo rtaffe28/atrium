@@ -311,15 +311,6 @@ export function Sidebar({
                     <span className="sep">·</span>
                     <span>{relativeTime(session.createdAt)}</span>
                   </span>
-                  {session.diff.files > 0 && (
-                    <span className="session-diff">
-                      <span className="added">+{session.diff.added}</span>
-                      <span className="removed">−{session.diff.removed}</span>
-                      <span className="files">
-                        {session.diff.files} file{session.diff.files === 1 ? '' : 's'}
-                      </span>
-                    </span>
-                  )}
                 </span>
                 {working && <span className="working-tag">Working</span>}
                 <button

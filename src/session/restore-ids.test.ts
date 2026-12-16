@@ -27,7 +27,6 @@ function savedWorkspace(n: (suffix: string) => string): Session[] {
       cwd: '~',
       branch: 'main',
       createdAt: 1,
-      diff: { files: 0, added: 0, removed: 0 },
       layout: { type: 'leaf', groupId: n('g') },
       groups: { [n('g')]: { id: n('g'), tabIds: [n('t'), `${n('t')}b`], activeTabId: n('t') } },
       tabs: {
