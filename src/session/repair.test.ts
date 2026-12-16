@@ -119,4 +119,49 @@ describe('restoring a damaged workspace', () => {
     expect(leafGroupIds(session.layout)).toHaveLength(1);
     expect(Object.values(session.groups).flatMap((g) => g.tabIds).sort()).toEqual(['tA', 'tB']);
   });
+  it('drops a tab of a kind this build no longer has, such as the changes tab', () => {
+    const store = new BareStore();
+    store.hydrate(
+      [
+        base({
+          groups: { gA: { id: 'gA', tabIds: ['tA', 'tDiff'], activeTabId: 'tDiff' } },
+          tabs: { tA: tab('tA'), tDiff: { id: 'tDiff', kind: 'diff', title: 'Changes' } as unknown as Session['tabs'][string] },
+        }),
+      ],
+      {},
+    );
+
+    const session = store.list()[0];
+    expect(Object.keys(session.tabs)).toEqual(['tA']);
+    expect(session.groups.gA).toMatchObject({ tabIds: ['tA'], activeTabId: 'tA' });
+  });
+
+  it('closes the pane a dropped tab was alone in', () => {
+    const store = new BareStore();
+    store.hydrate(
+      [
+        base({
+          layout: {
+            type: 'split',
+            direction: 'row',
+            sizes: [0.5, 0.5],
+            children: [
+              { type: 'leaf', groupId: 'gA' },
+              { type: 'leaf', groupId: 'gB' },
+            ],
+          },
+          groups: {
+            gA: { id: 'gA', tabIds: ['tA'], activeTabId: 'tA' },
+            gB: { id: 'gB', tabIds: ['tDiff'], activeTabId: 'tDiff' },
+          },
+          tabs: { tA: tab('tA'), tDiff: { id: 'tDiff', kind: 'diff', title: 'Changes' } as unknown as Session['tabs'][string] },
+        }),
+      ],
+      {},
+    );
+
+    const session = store.list()[0];
+    expect(session.layout).toEqual({ type: 'leaf', groupId: 'gA' });
+    expect(Object.keys(session.groups)).toEqual(['gA']);
+  });
 });
